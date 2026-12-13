@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'flex-start',
-          backgroundColor: '#0A0A0B',
+          backgroundColor: '#07080A',
           padding: '80px',
           fontFamily: 'sans-serif',
         }}
@@ -39,10 +39,10 @@ export async function GET(request: NextRequest) {
               width: '72px',
               height: '72px',
               borderRadius: '16px',
-              background: 'linear-gradient(135deg, #C9A84C, #8B7E6A)',
+              background: 'linear-gradient(180deg, #FFD58A, #F2B04C 55%, #C98426)',
               fontSize: '32px',
               fontWeight: 700,
-              color: '#0A0A0B',
+              color: '#07080A',
             }}
           >
             GG
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
           style={{
             fontSize: '56px',
             fontWeight: 700,
-            color: '#FFFFFF',
+            color: '#F2F2F0',
             lineHeight: 1.2,
             marginBottom: '16px',
             maxWidth: '900px',
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
           style={{
             fontSize: '28px',
             fontWeight: 400,
-            color: '#A0A0A0',
+            color: '#B4B8BF',
             lineHeight: 1.4,
             maxWidth: '800px',
             marginBottom: '48px',
@@ -84,13 +84,13 @@ export async function GET(request: NextRequest) {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              backgroundColor: '#C9A84C',
+              backgroundColor: '#F2B04C',
             }}
           />
           <div
             style={{
               fontSize: '20px',
-              color: '#C9A84C',
+              color: '#F2B04C',
               fontWeight: 500,
             }}
           >

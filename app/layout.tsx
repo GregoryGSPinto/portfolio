@@ -1,35 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Barlow, Barlow_Condensed, IBM_Plex_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { LangProvider } from '@/context/LangContext';
-import { ThemeProvider } from '@/context/ThemeContext';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SkipLink from '@/components/layout/SkipLink';
+import Motion from '@/components/layout/Motion';
 import { PersonJsonLd, WebsiteJsonLd } from '@/components/seo/JsonLd';
 import { absoluteUrl, siteConfig } from '@/lib/site';
 import './globals.css';
 import './home.css';
 
-const barlowCondensed = Barlow_Condensed({
+const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+const acc = Instrument_Serif({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-barlow-condensed',
-  display: 'swap',
-});
-
-const barlow = Barlow({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-barlow',
-  display: 'swap',
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-plex-mono',
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-acc',
   display: 'swap',
 });
 
@@ -98,20 +87,15 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0D0D10' },
-    { media: '(prefers-color-scheme: light)', color: '#F3F1ED' },
+    { media: '(prefers-color-scheme: dark)', color: '#07080A' },
+    { media: '(prefers-color-scheme: light)', color: '#F6F5F1' },
   ],
+  colorScheme: 'dark light',
 };
 
-// Light by default; only an explicit saved 'dark' switches. Must match ThemeContext.readTheme.
-const themeScript = `
-(function() {
-  try {
-    var dark = localStorage.getItem('theme-preference') === 'dark';
-    document.documentElement.classList.add(dark ? 'dark' : 'light');
-  } catch(e) { document.documentElement.classList.add('light'); }
-})();
-`;
+// The theme follows the OS (prefers-color-scheme) in CSS, so there is no theme script.
+// This only marks that JavaScript runs, so scroll-reveal blocks may start hidden.
+const jsScript = `document.documentElement.classList.add('js')`;
 
 export default function RootLayout({
   children,
@@ -123,10 +107,10 @@ export default function RootLayout({
       lang="pt-BR"
       translate="no"
       suppressHydrationWarning
-      className={`${barlowCondensed.variable} ${barlow.variable} ${plexMono.variable}`}
+      className={`${sans.variable} ${mono.variable} ${acc.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: jsScript }} />
         <PersonJsonLd
           name={siteConfig.legalName}
           jobTitle="Founder & Solution Architect, Verdor"
@@ -153,15 +137,14 @@ export default function RootLayout({
           description={siteConfig.description}
         />
       </head>
-      <body className="bg-bg-primary text-text-primary antialiased font-body">
-        <ThemeProvider>
-          <LangProvider>
-            <SkipLink />
-            <Navbar />
-            {children}
-            <Footer />
-          </LangProvider>
-        </ThemeProvider>
+      <body>
+        <LangProvider>
+          <SkipLink />
+          <Navbar />
+          {children}
+          <Footer />
+        </LangProvider>
+        <Motion />
         <Analytics />
         <SpeedInsights />
       </body>

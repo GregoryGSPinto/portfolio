@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { productShows, type ProductShow } from '@/lib/data/produtos';
+import Headline from '@/components/ui/Headline';
 import { useHome } from './useHome';
 
 const INTERVAL_MS = 4000;
@@ -70,6 +71,7 @@ function Slideshow({ show }: { show: ProductShow }) {
     <section
       ref={rootRef}
       className="pf-ps"
+      data-r=""
       aria-roledescription="carousel"
       aria-label={`${g.region} ${show.name}`}
       onMouseEnter={() => setHover(true)}
@@ -89,7 +91,7 @@ function Slideshow({ show }: { show: ProductShow }) {
         {reduced ? null : (
             <button
               type="button"
-              className="pf-tool"
+              className="pf-ib"
               onClick={() => setUserPaused((p) => !p)}
               aria-label={userPaused ? g.play : g.pause}
               aria-pressed={userPaused}
@@ -170,7 +172,7 @@ function Slideshow({ show }: { show: ProductShow }) {
         </div>
 
         <div className="pf-ps-ctrl">
-          <button type="button" className="pf-tool" onClick={() => go(index - 1)} aria-label={g.prev}>
+          <button type="button" className="pf-ib" onClick={() => go(index - 1)} aria-label={g.prev}>
             <Arrow dir="prev" />
           </button>
           <div className="pf-ps-dots">
@@ -187,7 +189,10 @@ function Slideshow({ show }: { show: ProductShow }) {
               </button>
             ))}
           </div>
-          <button type="button" className="pf-tool" onClick={() => go(index + 1)} aria-label={g.next}>
+          <span className="pf-ps-count" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          </span>
+          <button type="button" className="pf-ib" onClick={() => go(index + 1)} aria-label={g.next}>
             <Arrow dir="next" />
           </button>
         </div>
@@ -203,8 +208,11 @@ export default function Gallery() {
   return (
     <section id="telas" className="pf-sec">
       <div className="pf-wrap">
-        <div className="pf-head">
-          <h2 className="pf-disp pf-h2">{g.title}</h2>
+        <div className="pf-sh-row" data-r="">
+          <div className="pf-sh">
+            <span className="pf-eyebrow">{g.eyebrow}</span>
+            <Headline text={g.title} accent={g.titleAccent} />
+          </div>
           <p className="pf-lead">{g.lead}</p>
         </div>
         <div className="pf-ps-list">

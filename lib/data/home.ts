@@ -22,13 +22,14 @@ const pt = {
     switchLang: 'Mudar idioma para inglês',
     prefsLabel: 'Preferências',
     langShort: 'EN',
-    themeToDark: 'Alternar tema claro ou escuro',
-    themeToLight: 'Alternar tema claro ou escuro',
+    openMenu: 'Abrir menu',
+    closeMenu: 'Fechar menu',
   },
   hero: {
     name: 'Gregory Guimarães',
     role: 'Arquiteto de soluções sênior',
     title: 'Sistemas de IA e SaaS que sabem onde parar.',
+    titleAccent: 'onde parar.',
     lead: 'Sou Gregory, arquiteto de soluções sênior. Projeto produtos de IA e SaaS vertical com dados protegidos, pagamentos embutidos e agentes que respeitam limites claros.',
     primary: 'Ver a arquitetura',
     secondary: 'Ver projetos',
@@ -48,7 +49,10 @@ const pt = {
     ],
   },
   architecture: {
+    eyebrow: 'Arquitetura',
     title: 'Arquitetura de referência',
+    titleAccent: 'referência',
+    legend: 'Com decisão registrada (ADR)',
     lead: 'O Blackbelts visto de cima. Os componentes com borda dourada têm decisão registrada mais abaixo.',
     diagramLabel: 'Diagrama da arquitetura de referência do Blackbelts',
     groups: {
@@ -70,7 +74,9 @@ const pt = {
     edgeCharges: 'cobranças',
   },
   adr: {
+    eyebrow: 'Decisões',
     title: 'Registros de decisão',
+    titleAccent: 'decisão',
     lead: 'O que decidi, em que contexto e o que isso custa. Curto, no formato de ADR.',
     labels: { context: 'Contexto', decision: 'Decisão', consequence: 'Consequência' },
     levelsLabel: 'Níveis de autonomia da Aura',
@@ -114,7 +120,9 @@ const pt = {
     ],
   },
   gallery: {
+    eyebrow: 'Telas',
     title: 'Os produtos por dentro',
+    titleAccent: 'por dentro',
     lead: 'Capturas de tela de cada produto. Passam sozinhas; pause ou navegue quando quiser.',
     region: 'Telas de',
     prev: 'Slide anterior',
@@ -143,6 +151,8 @@ const pt = {
     live: 'No ar',
     inDev: 'Em desenvolvimento',
     title: 'Projetos',
+    headline: 'Produtos que projeto, construo e opero.',
+    headlineAccent: 'e opero.',
     blackbelts: {
       description:
         'SaaS da Verdor para academias de artes marciais. Nasceu da visão de um “Netflix do jiu-jitsu” (Coliseu BJJ) e virou um sistema de biblioteca de vídeos, financeiro e comunidade.',
@@ -168,11 +178,14 @@ const pt = {
   writing: {
     title: 'Escrita',
     lead: 'Um artigo técnico sobre o que está por trás do Blackbelts.',
+    leadAccent: 'por trás do Blackbelts.',
     read: 'Ler o artigo',
     minRead: 'min de leitura',
   },
   about: {
+    eyebrow: 'Sobre',
     title: 'Autoridade técnica sem teatro',
+    titleAccent: 'sem teatro',
     p1: 'Sou fundador solo da Verdor, uma empresa de software vertical com IA. Projeto, construo e opero os produtos de ponta a ponta, do modelo de dados à loja de aplicativos, com decisões registradas e limites claros.',
     p2: 'Sou meu próprio CTO, CPO e CEO: oriento o Claude Code na implementação e uso o Claude para estratégia e arquitetura. Projeto com procedimento, margem de segurança e limites claros, e é isso que levo para cada sistema.',
     photoAlt: 'Gregory Guimarães',
@@ -183,13 +196,16 @@ const pt = {
     ],
   },
   contact: {
+    eyebrow: 'Contato',
     title: 'Vamos projetar o próximo sistema.',
+    titleAccent: 'próximo sistema.',
     whatsappText: 'Oi Gregory, vi seu portfólio e gostaria de conversar',
   },
   footer: {
     left: '© 2026 Gregory Guimarães. Verdor.',
     place: 'Minas Gerais, Brasil',
     source: 'Código-fonte',
+    links: 'Links',
   },
 };
 
@@ -210,13 +226,14 @@ const en: HomeCopy = {
     switchLang: 'Switch language to Portuguese',
     prefsLabel: 'Preferences',
     langShort: 'PT',
-    themeToDark: 'Toggle light or dark theme',
-    themeToLight: 'Toggle light or dark theme',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
   },
   hero: {
     name: 'Gregory Guimarães',
     role: 'Senior solutions architect',
     title: 'AI and SaaS systems that know where to stop.',
+    titleAccent: 'where to stop.',
     lead: 'I am Gregory, a senior solutions architect. I design AI products and vertical SaaS with protected data, embedded payments and agents that respect clear limits.',
     primary: 'See the architecture',
     secondary: 'See projects',
@@ -236,7 +253,10 @@ const en: HomeCopy = {
     ],
   },
   architecture: {
+    eyebrow: 'Architecture',
     title: 'Reference architecture',
+    titleAccent: 'architecture',
+    legend: 'Has a decision record (ADR)',
     lead: 'Blackbelts seen from above. Components with a gold border have a decision record further down.',
     diagramLabel: 'Reference architecture diagram of Blackbelts',
     groups: {
@@ -258,7 +278,9 @@ const en: HomeCopy = {
     edgeCharges: 'charges',
   },
   adr: {
+    eyebrow: 'Decisions',
     title: 'Decision records',
+    titleAccent: 'records',
     lead: 'What I decided, in what context, and what it costs. Short, in ADR format.',
     labels: { context: 'Context', decision: 'Decision', consequence: 'Consequence' },
     levelsLabel: 'Aura autonomy levels',
@@ -302,7 +324,9 @@ const en: HomeCopy = {
     ],
   },
   gallery: {
+    eyebrow: 'Screens',
     title: 'The products from the inside',
+    titleAccent: 'from the inside',
     lead: 'Screenshots of each product. They advance on their own; pause or navigate whenever you like.',
     region: 'Screens of',
     prev: 'Previous slide',
@@ -331,6 +355,8 @@ const en: HomeCopy = {
     live: 'Live',
     inDev: 'In development',
     title: 'Projects',
+    headline: 'Products I design, build and run.',
+    headlineAccent: 'and run.',
     blackbelts: {
       description:
         'Verdor’s SaaS for martial arts gyms. It started from the vision of a “Netflix of jiu-jitsu” (Coliseu BJJ) and became a system for video library, finance and community.',
@@ -356,11 +382,14 @@ const en: HomeCopy = {
   writing: {
     title: 'Writing',
     lead: 'A technical article about what sits behind Blackbelts.',
+    leadAccent: 'behind Blackbelts.',
     read: 'Read the article',
     minRead: 'min read',
   },
   about: {
+    eyebrow: 'About',
     title: 'Technical authority without theater',
+    titleAccent: 'without theater',
     p1: 'I am the solo founder of Verdor, a vertical software company with AI. I design, build and run the products end to end, from the data model to the app store, with recorded decisions and clear limits.',
     p2: 'I am my own CTO, CPO and CEO: I direct Claude Code on implementation and use Claude for strategy and architecture. I design with procedure, safety margin and clear limits, and that is what I bring to every system.',
     photoAlt: 'Gregory Guimarães',
@@ -371,13 +400,16 @@ const en: HomeCopy = {
     ],
   },
   contact: {
+    eyebrow: 'Contact',
     title: 'Let’s design the next system.',
+    titleAccent: 'next system.',
     whatsappText: 'Hi Gregory, I saw your portfolio and would like to chat',
   },
   footer: {
     left: '© 2026 Gregory Guimarães. Verdor.',
     place: 'Minas Gerais, Brazil',
     source: 'Source code',
+    links: 'Links',
   },
 };
 

@@ -1,126 +1,171 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useLang } from '@/context/LangContext';
-import { useTheme } from '@/context/ThemeContext';
-import { siteConfig } from '@/lib/site';
 import { useHome } from '@/components/home/useHome';
-
-function BrandMark() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
-      <polygon points="2,4 9,4 16,22 16,28" fill="#FDE7B4" />
-      <polygon points="9,4 14,4 16,10 16,22" fill="#C8820F" />
-      <polygon points="30,4 23,4 16,22 16,28" fill="#FDE7B4" />
-      <polygon points="23,4 18,4 16,10 16,22" fill="#7A4A08" />
-    </svg>
-  );
-}
-
-function ThemeIcon({ dark }: { dark: boolean }) {
-  return dark ? (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="5" />
-      <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
-    </svg>
-  ) : (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
-    </svg>
-  );
-}
-
-function Tools({ className }: { className: string }) {
-  const { toggleLang } = useLang();
-  const { theme, toggleTheme } = useTheme();
-  const { c } = useHome();
-  const dark = theme === 'dark';
-
-  return (
-    <div className={className} role="group" aria-label={c.nav.prefsLabel}>
-      <button type="button" className="pf-tool pf-cb" onClick={toggleLang} aria-label={c.nav.switchLang}>
-        <span aria-hidden="true">{c.nav.langShort}</span>
-      </button>
-      <button
-        type="button"
-        className="pf-tool pf-cb"
-        onClick={toggleTheme}
-        aria-label={dark ? c.nav.themeToLight : c.nav.themeToDark}
-      >
-        <ThemeIcon dark={dark} />
-      </button>
-    </div>
-  );
-}
+import { ArrowRight, Monogram } from '@/components/ui/Icons';
 
 // Marks the nav item of the section currently in view. Starts empty so server and client markup match.
-function useActiveSection(ids: readonly string[]) {
+// Only calls setState when the active section actually changes.
+function useActiveSection(ids: readonly string[], enabled: boolean) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
     if (els.length === 0) return;
-    // Active = the last section whose top has passed 35% of the viewport; recomputed from layout on every observer tick.
+    let last: string | null | undefined;
     const pick = () => {
       const line = window.innerHeight * 0.35;
       let current: string | null = null;
       for (const el of els) if (el.getBoundingClientRect().top <= line) current = el.id;
-      setActive(current);
+      if (current !== last) {
+        last = current;
+        setActive(current);
+      }
     };
-    const io = new IntersectionObserver(pick, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
     let raf = 0;
     const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(pick);
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        pick();
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     pick();
-    els.forEach((el) => io.observe(el));
     return () => {
-      io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [ids]);
-  return active;
+  }, [ids, enabled]);
+  return enabled ? active : null;
+}
+
+function MenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
+    </svg>
+  );
 }
 
 export default function Navbar() {
+  const { toggleLang } = useLang();
   const { c } = useHome();
+  const path = usePathname();
+  const onHome = path === '/';
   const ids = useMemo(() => c.nav.links.map((l) => l.id), [c.nav.links]);
-  const active = useActiveSection(ids);
+  const active = useActiveSection(ids, onHome);
+  const [open, setOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+
+  // Close the drawer when the route changes.
+  const [lastPath, setLastPath] = useState(path);
+  if (path !== lastPath) {
+    setLastPath(path);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    root.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      burgerRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      root.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  // On the home page a plain fragment link scrolls natively (no router transition, cheap click).
+  // Elsewhere it goes through the router to the home page.
+  const sectionLink = (id: string, children: React.ReactNode, className?: string, onClick?: () => void) =>
+    onHome ? (
+      <a key={id} href={`#${id}`} className={className} aria-current={active === id ? 'true' : undefined} onClick={onClick}>
+        {children}
+      </a>
+    ) : (
+      <Link key={id} href={`/#${id}`} className={className} onClick={onClick}>
+        {children}
+      </Link>
+    );
+  const close = () => setOpen(false);
 
   return (
-    <header className="pf-header">
-      <div className="pf-pill">
+    <header className={`pf-hdr${open ? ' open' : ''}`}>
+      <div className="pf-wrap">
         <Link href="/" className="pf-brand" aria-label={c.nav.home}>
-          <BrandMark />
+          <Monogram />
           <span>{c.hero.name}</span>
         </Link>
-        <nav aria-label={c.nav.label} className="pf-nl">
-          {c.nav.links.map((l) => (
-            <Link key={l.id} href={`/#${l.id}`} aria-current={active === l.id ? 'true' : undefined}>
-              {l.label}
-            </Link>
-          ))}
+
+        <nav aria-label={c.nav.label} className="pf-nav">
+          {c.nav.links.map((l) => sectionLink(l.id, l.label))}
         </nav>
-        <Tools className="pf-tools pf-tools-desk" />
-        <a className="pf-btn pf-cta" href={`mailto:${siteConfig.contactEmail}`}>
-          {c.nav.cta}
-        </a>
+
+        <div className="pf-hdr-r">
+          <button type="button" className="pf-ib" onClick={toggleLang} aria-label={c.nav.switchLang}>
+            <span aria-hidden="true">{c.nav.langShort}</span>
+          </button>
+          {sectionLink(
+            'contato',
+            <>
+              {c.nav.cta}
+              <ArrowRight size={15} />
+            </>,
+            'pf-bt pf-bt-w pf-bt-sm',
+          )}
+          <button
+            ref={burgerRef}
+            type="button"
+            className="pf-ib pf-burger"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="pf-drawer"
+            aria-label={open ? c.nav.closeMenu : c.nav.openMenu}
+          >
+            <MenuIcon open={open} />
+          </button>
+        </div>
       </div>
-      <div className="pf-mnav">
-        <Tools className="pf-tools pf-tools-mob" />
-        <nav aria-label={c.nav.sectionsLabel} className="pf-mscroll">
-          {c.nav.links.map((l) => (
-            <Link key={l.id} href={`/#${l.id}`} className="pf-chip" aria-current={active === l.id ? 'true' : undefined}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+
+      {open ? (
+        <div id="pf-drawer" className="pf-drawer">
+          <div className="pf-wrap">
+            <nav aria-label={c.nav.sectionsLabel}>
+              {c.nav.links.map((l) =>
+                sectionLink(
+                  l.id,
+                  <>
+                    {l.label}
+                    <ArrowRight size={18} />
+                  </>,
+                  undefined,
+                  close,
+                ),
+              )}
+            </nav>
+            {sectionLink(
+              'contato',
+              <>
+                {c.nav.cta}
+                <ArrowRight size={15} />
+              </>,
+              'pf-bt pf-bt-w',
+              close,
+            )}
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }
