@@ -104,7 +104,7 @@ export default function AIChatbot() {
             className="fixed bottom-6 right-6 z-60 w-14 h-14 rounded-full flex items-center justify-center transition-transform duration-300 hover:scale-105"
             style={{
               background: 'var(--accent)',
-              boxShadow: '0 4px 24px rgba(201, 168, 76, 0.3)',
+              boxShadow: '0 4px 24px rgba(242, 176, 76, 0.3)',
             }}
             aria-label={chat.open}
           >

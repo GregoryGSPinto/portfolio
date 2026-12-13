@@ -32,8 +32,16 @@ export default function BlogPostPage({
 }: Props) {
   const { lang } = useLang();
 
+  const back = lang === 'pt' ? 'Voltar ao início' : 'Back to home';
+  const date = new Date(post.date).toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+
   return (
-    <main className="min-h-screen pt-28 pb-20 px-6">
+    <main id="main-content" className="pf-art">
       <ArticleJsonLd
         headline={post.title}
         description={post.description}
@@ -42,21 +50,44 @@ export default function BlogPostPage({
         keywords={post.tags}
       />
 
-      <div className="max-w-6xl mx-auto flex gap-12">
+      <header className="pf-art-hd">
+        <div className="pf-bgfx" aria-hidden="true">
+          <div className="pf-gridbg" />
+          <div className="pf-glow" />
+        </div>
+        <div className="pf-wrap pf-enter">
+          <Link href="/#escrita" className="pf-tl pf-art-back">
+            <span aria-hidden="true" className="pf-art-arrow">&larr;</span>
+            <span>{back}</span>
+          </Link>
+          <span className="pf-eyebrow">
+            <time dateTime={post.date}>{date}</time>&nbsp;·&nbsp;{post.readingTime}
+          </span>
+          <h1 className="pf-ttl pf-h-lg">{post.title}</h1>
+          <p className="pf-lead">{post.description}</p>
+          <ul className="pf-chips">
+            {post.tags.map((tag) => (
+              <li key={tag} className="pf-chip">
+                {tag}
+              </li>
+            ))}
+          </ul>
+          {post.project ? (
+            <Link href="/#projetos" className="pf-tl">
+              <span>{lang === 'pt' ? 'Ver projeto relacionado' : 'View related project'}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          ) : null}
+        </div>
+      </header>
+
+      <div className="pf-wrap pf-art-body">
         {toc.length > 0 ? (
-          <aside className="hidden lg:block w-56 shrink-0 sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-text-ghost mb-3">
-              {lang === 'pt' ? 'Nesta pagina' : 'On this page'}
-            </h2>
-            <nav className="space-y-1.5">
+          <aside className="pf-toc">
+            <h2 className="pf-label">{lang === 'pt' ? 'Nesta página' : 'On this page'}</h2>
+            <nav>
               {toc.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className={`block text-sm text-text-tertiary hover:text-accent transition-colors ${
-                    item.level === 3 ? 'pl-3' : ''
-                  }`}
-                >
+                <a key={item.id} href={`#${item.id}`} className={item.level === 3 ? 'l3' : undefined}>
                   {item.text}
                 </a>
               ))}
@@ -64,86 +95,33 @@ export default function BlogPostPage({
           </aside>
         ) : null}
 
-        <article className="flex-1 min-w-0 max-w-3xl">
-          <Link
-            href="/#escrita"
-            className="inline-flex items-center gap-1 text-sm text-text-tertiary hover:text-accent transition-colors mb-8"
-          >
-            &larr; {lang === 'pt' ? 'Voltar ao início' : 'Back to home'}
-          </Link>
-
-          <header className="mb-10 rounded-[28px] border p-6 md:p-8" style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-text-tertiary mb-3">
-              <time dateTime={post.date}>
-                {new Date(post.date).toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                  timeZone: 'UTC',
-                })}
-              </time>
-              <span className="text-text-ghost">|</span>
-              <span>{post.readingTime}</span>
-            </div>
-
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold font-display text-text-primary mb-4">
-              {post.title}
-            </h1>
-            <p className="text-base leading-relaxed text-text-secondary mb-5">
-              {post.description}
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2.5 py-0.5 text-xs rounded-full bg-bg-tertiary text-text-tertiary border border-border-subtle"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            {post.project ? (
-              <Link
-                href="/#projetos"
-                className="inline-flex items-center gap-1 mt-4 text-sm text-accent hover:text-accent-hover transition-colors font-mono"
-              >
-                {lang === 'pt' ? 'Ver projeto relacionado' : 'View related project'} &rarr;
-              </Link>
-            ) : null}
-          </header>
-
+        <article className="pf-art-main">
           <div className="prose-custom">{children}</div>
 
-          {(prevPost || nextPost) ? (
-            <nav className="mt-16 pt-8 border-t border-border-subtle flex justify-between gap-4">
+          {prevPost || nextPost ? (
+            <nav className="pf-art-pn">
               {prevPost ? (
-                <Link href={`/blog/${prevPost.slug}`} className="group flex-1">
-                  <span className="text-xs text-text-ghost uppercase tracking-wider">
-                    {lang === 'pt' ? 'Anterior' : 'Previous'}
-                  </span>
-                  <p className="text-text-secondary group-hover:text-accent transition-colors font-medium mt-1">
-                    &larr; {prevPost.title}
-                  </p>
+                <Link href={`/blog/${prevPost.slug}`} className="pf-card">
+                  <span className="pf-label">{lang === 'pt' ? 'Anterior' : 'Previous'}</span>
+                  <b>&larr; {prevPost.title}</b>
                 </Link>
               ) : (
                 <div />
               )}
               {nextPost ? (
-                <Link href={`/blog/${nextPost.slug}`} className="group flex-1 text-right">
-                  <span className="text-xs text-text-ghost uppercase tracking-wider">
-                    {lang === 'pt' ? 'Proximo' : 'Next'}
-                  </span>
-                  <p className="text-text-secondary group-hover:text-accent transition-colors font-medium mt-1">
-                    {nextPost.title} &rarr;
-                  </p>
+                <Link href={`/blog/${nextPost.slug}`} className="pf-card" style={{ textAlign: 'right' }}>
+                  <span className="pf-label">{lang === 'pt' ? 'Próximo' : 'Next'}</span>
+                  <b>{nextPost.title} &rarr;</b>
                 </Link>
               ) : (
                 <div />
               )}
             </nav>
           ) : null}
+
+          <Link href="/#escrita" className="pf-bt pf-bt-o pf-art-end">
+            &larr; {back}
+          </Link>
         </article>
       </div>
     </main>

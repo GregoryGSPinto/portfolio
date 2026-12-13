@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import Headline from '@/components/ui/Headline';
+import { ArrowRight } from '@/components/ui/Icons';
 import { useHome } from './useHome';
 
 export interface PostTeaser {
@@ -28,22 +30,23 @@ export default function Writing({ posts }: { posts: { pt: PostTeaser[]; en: Post
   return (
     <section id="escrita" className="pf-sec">
       <div className="pf-wrap">
-        <div className="pf-head">
-          <h2 className="pf-disp pf-h2">{c.writing.title}</h2>
-          <p className="pf-lead">{c.writing.lead}</p>
+        <div className="pf-sh" data-r="">
+          <span className="pf-eyebrow">{c.writing.title}</span>
+          <Headline text={c.writing.lead} accent={c.writing.leadAccent} className="pf-ttl pf-h-md" />
         </div>
-        <article className="pf-post">
+        <article className="pf-card pf-post" data-r="">
           <div className="pf-post-main">
-            <span className="pf-post-meta">
+            <span className="pf-label">
               <time dateTime={post.date}>{date}</time>
               {minutes ? ` · ${minutes} ${c.writing.minRead}` : null}
             </span>
             <h3>{post.title}</h3>
             <p>{post.description}</p>
           </div>
-          <div className="pf-post-act">
-            <Link className="pf-btn pf-btn-gold" href={`/blog/${post.slug}`}>{c.writing.read}</Link>
-          </div>
+          <Link className="pf-bt pf-bt-o" href={`/blog/${post.slug}`}>
+            {c.writing.read}
+            <ArrowRight />
+          </Link>
         </article>
       </div>
     </section>

@@ -4,25 +4,25 @@ import Link from 'next/link';
 export const mdxComponents: MDXComponents = {
   h1: (props) => (
     <h1
-      className="text-3xl md:text-4xl font-bold mt-10 mb-4 text-text-primary font-display"
+      className="text-3xl md:text-4xl font-semibold tracking-tight mt-12 mb-4 text-text-primary"
       {...props}
     />
   ),
   h2: (props) => (
     <h2
-      className="text-2xl md:text-3xl font-semibold mt-8 mb-3 text-text-primary font-display"
+      className="text-[26px] md:text-[32px] leading-tight font-semibold mt-14 mb-4 text-text-primary"
       {...props}
     />
   ),
   h3: (props) => (
     <h3
-      className="text-xl md:text-2xl font-medium mt-6 mb-2 text-text-primary font-display"
+      className="text-xl md:text-[22px] leading-snug font-semibold mt-10 mb-3 text-text-primary"
       {...props}
     />
   ),
   p: (props) => (
     <p
-      className="text-base leading-relaxed mb-4 text-text-secondary"
+      className="mb-5 text-text-secondary"
       {...props}
     />
   ),
@@ -53,43 +53,43 @@ export const mdxComponents: MDXComponents = {
   },
   code: (props) => (
     <code
-      className="bg-bg-tertiary text-accent px-1.5 py-0.5 rounded text-sm font-mono"
+      className="bg-bg-tertiary text-text-primary border border-border-subtle px-1.5 py-0.5 rounded-md text-[0.86em] font-mono"
       {...props}
     />
   ),
   pre: (props) => (
     <pre
-      className="bg-bg-tertiary border border-border-subtle rounded-lg p-4 overflow-x-auto my-6 text-sm"
+      className="bg-bg-secondary border border-border-subtle rounded-xl p-5 overflow-x-auto my-8 text-[13.5px] leading-relaxed font-mono"
       {...props}
     />
   ),
   blockquote: (props) => (
     <blockquote
-      className="border-l-4 border-accent pl-4 my-6 italic text-text-tertiary"
+      className="border-l-2 border-accent pl-5 my-8 text-text-primary text-lg"
       {...props}
     />
   ),
   ul: (props) => (
-    <ul className="list-disc pl-6 mb-4 space-y-1 text-text-secondary" {...props} />
+    <ul className="list-disc pl-6 mb-5 space-y-2 text-text-secondary marker:text-accent" {...props} />
   ),
   ol: (props) => (
-    <ol className="list-decimal pl-6 mb-4 space-y-1 text-text-secondary" {...props} />
+    <ol className="list-decimal pl-6 mb-5 space-y-2 text-text-secondary marker:text-accent" {...props} />
   ),
   li: (props) => <li className="leading-relaxed" {...props} />,
-  hr: () => <hr className="border-border-subtle my-8" />,
+  hr: () => <hr className="border-border-subtle my-12" />,
   img: (props) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="rounded-lg my-6 max-w-full" alt="" {...props} />
+    <img className="rounded-xl border border-border-subtle my-8 max-w-full" alt="" {...props} />
   ),
   table: (props) => (
-    <div className="overflow-x-auto my-6">
+    <div className="overflow-x-auto my-8 rounded-xl border border-border-subtle">
       <table className="w-full text-sm text-left text-text-secondary" {...props} />
     </div>
   ),
   th: (props) => (
-    <th className="px-4 py-2 font-semibold text-text-primary border-b border-border-subtle" {...props} />
+    <th className="px-4 py-3 font-semibold text-text-primary border-b border-border-subtle bg-bg-secondary" {...props} />
   ),
   td: (props) => (
-    <td className="px-4 py-2 border-b border-border-subtle" {...props} />
+    <td className="px-4 py-3 border-b border-border-subtle" {...props} />
   ),
 };

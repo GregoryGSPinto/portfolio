@@ -1,5 +1,6 @@
 'use client';
 
+import Headline from '@/components/ui/Headline';
 import { useHome } from './useHome';
 
 // Diagram coordinates (px) come from the approved design: 1040 x 460 canvas.
@@ -45,17 +46,20 @@ export default function Architecture() {
   return (
     <section id="arquitetura" className="pf-sec">
       <div className="pf-wrap">
-        <div className="pf-head">
-          <h2 className="pf-disp pf-h2">{a.title}</h2>
+        <div className="pf-sh-row" data-r="">
+          <div className="pf-sh">
+            <span className="pf-eyebrow">{a.eyebrow}</span>
+            <Headline text={a.title} accent={a.titleAccent} />
+          </div>
           <p className="pf-lead">{a.lead}</p>
         </div>
-        <div className="pf-panel">
+        <div className="pf-panel" data-r="">
           <div className="pf-scroll">
             <div className="pf-dsk" role="img" aria-label={a.diagramLabel}>
               <svg width="1040" height="460" viewBox="0 0 1040 460" aria-hidden="true">
                 <defs>
                   <marker id="pf-arrow" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
-                    <path d="M0 0 L4 2 L0 4 Z" fill="#8B8D96" stroke="none" />
+                    <path d="M0 0 L4 2 L0 4 Z" stroke="none" />
                   </marker>
                 </defs>
                 {EDGES.map((d, i) => (
@@ -86,8 +90,8 @@ export default function Architecture() {
           <div className="pf-dmob" role="group" aria-label={a.diagramLabel}>
             {MOBILE_GROUPS.map((g, gi) => (
               <div key={g.group} style={{ display: 'contents' }}>
-                {gi > 0 ? <span className="pf-dn" aria-hidden="true">↓</span> : null}
-                <span className="pf-mh">{a.groups[g.group]}</span>
+                {gi > 0 ? <span className="pf-dn" aria-hidden="true" /> : null}
+                <span className="pf-label pf-mh">{a.groups[g.group]}</span>
                 {g.keys.map((key) => {
                   const node = a.nodes[key];
                   const adr = ADR_BY_NODE[key];
@@ -101,6 +105,9 @@ export default function Architecture() {
                 })}
               </div>
             ))}
+          </div>
+          <div className="pf-panel-foot">
+            <span className="pf-key"><i aria-hidden="true" />{a.legend}</span>
           </div>
         </div>
       </div>

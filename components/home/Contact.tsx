@@ -1,22 +1,36 @@
 'use client';
 
 import { siteConfig } from '@/lib/site';
+import Headline from '@/components/ui/Headline';
+import { ArrowRight, ArrowUpRight } from '@/components/ui/Icons';
 import { useHome } from './useHome';
 
 export default function Contact() {
   const { c } = useHome();
   const whatsapp = `${siteConfig.links.whatsapp}?text=${encodeURIComponent(c.contact.whatsappText)}`;
+  const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
   return (
-    <section id="contato" className="pf-sec pf-contact-sec">
+    <section id="contato" className="pf-sec">
       <div className="pf-wrap">
-        <div className="pf-gold">
-          <h2 className="pf-disp">{c.contact.title}</h2>
-          <div className="pf-gold-links">
-            <a className="pf-btn pf-btn-ink" href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
-            <a className="pf-btn pf-btn-outline" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            <a className="pf-btn pf-btn-outline" href={siteConfig.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a className="pf-btn pf-btn-outline" href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div className="pf-cta" data-r="">
+          <div className="pf-gridbg" aria-hidden="true" />
+          <span className="pf-eyebrow">{c.contact.eyebrow}</span>
+          <Headline text={c.contact.title} accent={c.contact.titleAccent} />
+          <div className="pf-row">
+            <a className="pf-bt pf-bt-w" href={`mailto:${siteConfig.contactEmail}`}>
+              {siteConfig.contactEmail}
+              <ArrowRight />
+            </a>
+            <a className="pf-bt pf-bt-o" href={whatsapp} {...ext}>
+              WhatsApp <ArrowUpRight size={15} />
+            </a>
+            <a className="pf-bt pf-bt-o" href={siteConfig.links.linkedin} {...ext}>
+              LinkedIn <ArrowUpRight size={15} />
+            </a>
+            <a className="pf-bt pf-bt-o" href={siteConfig.links.github} {...ext}>
+              GitHub <ArrowUpRight size={15} />
+            </a>
           </div>
         </div>
       </div>

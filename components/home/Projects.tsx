@@ -1,17 +1,8 @@
 'use client';
 
+import Headline from '@/components/ui/Headline';
+import { ArrowUpRight } from '@/components/ui/Icons';
 import { useHome } from './useHome';
-
-function Tags({ items, status }: { items: readonly string[]; status?: string }) {
-  return (
-    <ul className="pf-tags">
-      {status ? <li className="st">{status}</li> : null}
-      {items.map((t) => (
-        <li key={t}>{t}</li>
-      ))}
-    </ul>
-  );
-}
 
 const LINKS = {
   blackbelts: 'https://blackbeltv2.vercel.app',
@@ -19,11 +10,33 @@ const LINKS = {
   aura: 'https://aura-assistent.vercel.app',
 } as const;
 
+function Tags({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="pf-chips">
+      {items.map((t) => (
+        <li className="pf-chip" key={t}>
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Visit({ href, label, name }: { href: string; label: string; name: string }) {
   return (
-    <a className="pf-visit" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${name}`}>
-      {label} <span aria-hidden="true">↗</span>
+    <a className="pf-tl" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${name}`}>
+      <span>{label}</span>
+      <ArrowUpRight />
     </a>
+  );
+}
+
+function Top({ name, status, live }: { name: string; status: string; live: boolean }) {
+  return (
+    <div className="pf-pj-top">
+      <h3 className="pf-pj-name">{name}</h3>
+      <span className={`pf-status${live ? '' : ' warn'}`}>{status}</span>
+    </div>
   );
 }
 
@@ -34,42 +47,42 @@ export default function Projects() {
   return (
     <section id="projetos" className="pf-sec">
       <div className="pf-wrap">
-        <h2 className="pf-disp pf-h2" style={{ marginBottom: 48 }}>{p.title}</h2>
+        <div className="pf-sh" data-r="">
+          <span className="pf-eyebrow">{p.title}</span>
+          <Headline text={p.headline} accent={p.headlineAccent} />
+        </div>
 
-        <article className="pf-pj">
-          <div className="pf-pl">
-            <h3 className="pf-pt">Blackbelts</h3>
-            <p className="pf-pd">{p.blackbelts.description}</p>
-            <Tags items={p.blackbelts.tags} status={p.live} />
+        <article className="pf-card pf-pj pf-pj-feat" data-r="">
+          <div className="pf-pj-l">
+            <Top name="Blackbelts" status={p.live} live />
+            <p className="pf-pj-d">{p.blackbelts.description}</p>
+            <Tags items={p.blackbelts.tags} />
             <Visit href={LINKS.blackbelts} label={p.visit} name="Blackbelts" />
           </div>
-          <div className="pf-pv">
+          <div className="pf-pj-r">
             {p.blackbelts.rows.map((r) => (
               <div className="pf-kv" key={r.k}>
-                <span className="pf-k">{r.k}</span>
+                <span className="pf-label">{r.k}</span>
                 <span className="pf-v">{r.v}</span>
               </div>
             ))}
           </div>
         </article>
 
-        <article className="pf-pj">
-          <div className="pf-pl">
-            <h3 className="pf-pt">PrimalWOD</h3>
-            <p className="pf-pd">{p.primalwod.description}</p>
-            <Tags items={p.primalwod.tags} status={p.live} />
+        <div className="pf-g2" data-r="s">
+          <article className="pf-card pf-pj pf-pj-card">
+            <Top name="PrimalWOD" status={p.live} live />
+            <p className="pf-pj-d">{p.primalwod.description}</p>
+            <Tags items={p.primalwod.tags} />
             <Visit href={LINKS.primalwod} label={p.visit} name="PrimalWOD" />
-          </div>
-        </article>
-
-        <article className="pf-pj">
-          <div className="pf-pl">
-            <h3 className="pf-pt">Aura</h3>
-            <p className="pf-pd">{p.aura.description}</p>
-            <Tags items={p.aura.tags} status={p.inDev} />
+          </article>
+          <article className="pf-card pf-pj pf-pj-card">
+            <Top name="Aura" status={p.inDev} live={false} />
+            <p className="pf-pj-d">{p.aura.description}</p>
+            <Tags items={p.aura.tags} />
             <Visit href={LINKS.aura} label={p.visit} name="Aura" />
-          </div>
-        </article>
+          </article>
+        </div>
       </div>
     </section>
   );

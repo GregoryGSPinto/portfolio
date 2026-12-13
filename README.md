@@ -21,7 +21,7 @@
 
 This portfolio is engineered as a product, not assembled from a template. Every architectural decision — from the i18n strategy to the SEO pipeline to the design token system — was made deliberately and can be traced to a specific rationale.
 
-The goal is not to showcase a theme, but to demonstrate how a single engineer approaches system design: structured component boundaries, client-side state machines for theme and language, edge-rendered OG images, structured data for search engines, and a fully bilingual content layer — all in a codebase that stays navigable.
+The goal is not to showcase a theme, but to demonstrate how a single engineer approaches system design: structured component boundaries, automatic light/dark theming that follows the OS, a client-side language switch, edge-rendered OG images, structured data for search engines, and a fully bilingual content layer — all in a codebase that stays navigable.
 
 ---
 
@@ -63,7 +63,6 @@ components/
   AIChatbot.tsx         # Floating AI assistant (Claude-powered, bilingual)
 context/
   LangContext.tsx        # i18n provider — PT/EN with browser detection + localStorage
-  ThemeContext.tsx        # Theme provider — system/light/dark cycle with FOUC prevention
 lib/
   data/                 # Structured data: projects, skills, experience, education, i18n
   blog.ts               # MDX file reader with frontmatter parsing and reading time
@@ -87,13 +86,13 @@ types/
 | **Styling** | Tailwind CSS 4 + CSS custom properties | Utility-first with a full design token system (`globals.css` — 40+ CSS variables per theme) for runtime theme switching |
 | **Animations** | Framer Motion 12 | Declarative layout animations, `AnimatePresence` for page transitions, `whileInView` for scroll reveals, `prefers-reduced-motion` respected |
 | **i18n** | Client-side context (PT/EN) | No routing overhead — language toggle is instant; browser language auto-detected; 270+ translation keys; blog frontmatter supports bilingual titles/descriptions |
-| **Theme** | 3-state cycle (system/light/dark) | Inline `<script>` prevents FOUC; `theme-transition` class enables smooth CSS transitions after hydration; `prefers-color-scheme` media query fallback for no-JS |
+| **Theme** | Automatic, follows the OS (`prefers-color-scheme`) | Dark premium by default, light tokens in a single media query; no toggle, no theme script, no FOUC, works without JavaScript |
 | **Blog/MDX** | `next-mdx-remote` + `rehype-pretty-code` + `remark-gfm` | Server-side MDX compilation; syntax highlighting; GitHub-flavored Markdown; reading time calculation |
 | **SEO** | JSON-LD + Open Graph + RSS + Sitemap | 4 schema types (Person, Website, BlogPosting, CreativeWork); dynamic OG images via Edge; RSS 2.0 with per-post tags; programmatic sitemap |
 | **Contact** | Resend API + honeypot | Server-side email delivery with graceful fallback when API key is absent; honeypot field for bot filtering |
 | **AI Chatbot** | Claude Sonnet API | Floating assistant with bilingual support, suggestion chips, typing indicator; API route with 10-message context window |
 | **GitHub Stack API** | Live repo analyzer | `/api/github-stack` fetches all public repos, reads `package.json` files, detects languages and frameworks, builds a categorized tech radar with skill scoring — cached for 1 hour |
-| **Fonts** | Outfit (display/body) + DM Mono (monospace) | `display: swap` for performance; CSS variables for consistent usage |
+| **Fonts** | Geist (display/body) + Geist Mono + Instrument Serif italic accents | Same system as the Verdor site; `next/font` with `display: swap` and CSS variables |
 | **Analytics** | Vercel Analytics + Speed Insights | Zero-config, privacy-respecting, no cookie banners required |
 | **Images** | AVIF + WebP | `next.config.ts` configured with `formats: ['image/avif', 'image/webp']`; immutable cache headers for fonts; long-lived cache for images |
 | **Quality** | ESLint 9 + TypeScript strict + `pnpm check` | Combined quality gate: `typecheck && lint:strict && build` — must pass before deploy |
@@ -105,8 +104,8 @@ types/
 ### Internationalization (PT/EN)
 Client-side language context with automatic browser detection. Toggle persisted to `localStorage`. Every UI string, navigation label, project description, and blog title is bilingual. The `<html lang>` attribute updates dynamically.
 
-### Theme System (System / Light / Dark)
-Three-state theme cycle with an inline blocking script that reads `localStorage` before first paint — eliminating flash of unstyled content. CSS custom properties (40+ tokens per theme) enable instant switching. A `theme-transition` class is added after hydration to enable smooth color transitions. `prefers-color-scheme` media query provides a fallback for users without JavaScript.
+### Theme (automatic)
+The site follows the operating system: dark premium by default, light when the OS asks for it (`prefers-color-scheme`). All colors are CSS custom properties defined once in `app/globals.css`, with the light values in a single media query, so there is no toggle, no theme script and no flash of the wrong theme. The design system (tokens, Geist + Instrument Serif accents, Verdor gold used sparingly) is shared with the Verdor site.
 
 ### AI Assistant
 Floating chatbot powered by Claude Sonnet, conditionally rendered via `NEXT_PUBLIC_CHATBOT_ENABLED`. Features bilingual conversation, pre-built suggestion chips, typing indicator with bouncing dots, and a 10-message sliding context window. Accessible with proper `aria-label` attributes.
@@ -120,12 +119,9 @@ Floating chatbot powered by Claude Sonnet, conditionally rendered via `NEXT_PUBL
 - **Canonical URLs**: Configured with `alternates` for `pt-BR` and `en-US`
 
 ### Animations & UX
-- **Framer Motion**: Staggered fade-up on hero, `whileInView` scroll reveals for every section, `AnimatePresence` for route/modal transitions
-- **Preloader**: SVG path-drawing animation (session-aware — shows once per session, respects `prefers-reduced-motion`)
-- **Scroll progress**: Accent-colored progress bar with `role="progressbar"` and ARIA attributes
-- **Gradient mesh**: Animated CSS blob backgrounds with `blobDrift` keyframes
-- **Typewriter**: Rotating text effect in the hero section
-- **Noise texture**: CSS SVG filter overlay for subtle grain
+- **Scroll reveal without a library**: `components/layout/Motion.tsx` uses one `IntersectionObserver` to reveal `[data-r]` blocks (with a stagger for `[data-r='s']`), animating only `transform` and `opacity`
+- **Header**: transparent at the top, solid after scrolling (`html[data-scrolled]`, toggled only when the threshold is crossed); no `backdrop-filter`
+- **Framer Motion**: only in the lazily loaded AI assistant
 - **Reduced motion**: Full `prefers-reduced-motion: reduce` support — all animations and transitions disabled
 
 ### Accessibility
@@ -200,7 +196,7 @@ portfolio/
 │   └── page.tsx        # Homepage (static generation)
 ├── components/         # ~30 React components across 10 domains
 ├── content/blog/       # MDX articles
-├── context/            # LangContext + ThemeContext providers
+├── context/            # LangContext provider (PT/EN)
 ├── hooks/              # Custom hooks (useTilt)
 ├── lib/                # Data layer, blog engine, site config, design tokens
 ├── public/             # Static assets
