@@ -2,211 +2,109 @@
 
 # Portfolio
 
-**Technical Portfolio Built as a Product — Not a Template**
+**Single-page technical portfolio, built and maintained like a product**
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.1-black?logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Framer Motion 12](https://img.shields.io/badge/Framer_Motion-12-FF0055?logo=framer&logoColor=white)](https://www.framer.com/motion/)
 [![Vercel](https://img.shields.io/badge/Vercel-Deployed-000?logo=vercel)](https://portfolio-gregory-tau.vercel.app)
 
-[Live Site](https://portfolio-gregory-tau.vercel.app) · [Source Architecture](#architecture)
+[Live site](https://portfolio-gregory-tau.vercel.app) · [Architecture](#architecture) · [Decisions](#technical-decisions) · [Run locally](#run-locally)
 
 </div>
 
 ---
 
-## Philosophy
+## Purpose
 
-This portfolio is engineered as a product, not assembled from a template. Every architectural decision — from the i18n strategy to the SEO pipeline to the design token system — was made deliberately and can be traced to a specific rationale.
+A portfolio for a solution architect should show how the author thinks, not only what the author built. This site presents the architecture of the products I work on (multi-tenant SaaS on Postgres RLS, embedded payments, an AI agent with tiered autonomy), the decisions behind them, and the products themselves, in Portuguese and English, on one fast page.
 
-The goal is not to showcase a theme, but to demonstrate how a single engineer approaches system design: structured component boundaries, automatic light/dark theming that follows the OS, a client-side language switch, edge-rendered OG images, structured data for search engines, and a fully bilingual content layer — all in a codebase that stays navigable.
-
----
+The codebase follows the same rules as the products: typed content, one quality gate before every deploy, no invented numbers, and no feature that is not working.
 
 ## Architecture
 
-### Rendering Strategy
-
-The application uses **Next.js 16 App Router** with a hybrid rendering approach:
-
-- **Static pages** for the homepage, project listings, and blog index (built at compile time via `getAllPosts`)
-- **Dynamic routes** with `[slug]` for blog posts and project detail pages
-- **Edge Runtime** for the `/api/og` Open Graph image generator (`@vercel/og`)
-- **Server-side API routes** for contact form (Resend) and AI chatbot (Claude API)
-
-### Component Architecture
-
 ```
-app/                    # App Router — pages, layouts, API routes, metadata
-  api/
-    chat/               # AI chatbot endpoint (Claude Sonnet API)
-    contact/            # Contact form with Resend email + honeypot spam filter
-    github-stack/       # Live GitHub repo analyzer — builds tech radar from real repos
-    og/                 # Edge-rendered Open Graph images (@vercel/og)
-  blog/[slug]/          # MDX blog with gray-matter, rehype-pretty-code, reading-time
-  projects/[slug]/      # Case study detail pages with localized content
-  feed.xml/             # RSS 2.0 feed (route handler)
-  sitemap.ts            # Dynamic sitemap including all projects and blog posts
-  robots.ts             # Robots.txt with API/internal route exclusions
-components/
-  hero/                 # Hero section — GradientMesh, Typewriter, animated entry
-  layout/               # Navbar, Footer, ScrollProgress, Preloader, SkipLink
-  seo/                  # JSON-LD generators (Person, Website, Article, CaseStudy)
-  about/                # About section with AnimatedCounter, PhotoFrame, TechBadge
-  projects/             # ProjectCard, FilterTabs, category filtering
-  skills/               # Skill badges with proficiency visualization
-  experience/           # Timeline with animated entries
-  contact/              # ContactForm with validation + SocialLinks
-  blog/                 # MDXComponents, MDXRemote for rendering
-  AIChatbot.tsx         # Floating AI assistant (Claude-powered, bilingual)
-context/
-  LangContext.tsx        # i18n provider — PT/EN with browser detection + localStorage
-lib/
-  data/                 # Structured data: projects, skills, experience, education, i18n
-  blog.ts               # MDX file reader with frontmatter parsing and reading time
-  design-tokens.ts      # Full dark/light token system (colors, fonts, animations)
-  site.ts               # Site config, canonical URLs, social links
-  translations.ts       # Complete PT/EN translation tree (270+ keys)
-  hooks.ts              # useScrollPosition, useActiveSection
-hooks/
-  useTilt.ts            # 3D tilt effect for interactive cards
-content/
-  blog/                 # MDX articles with bilingual frontmatter
-types/
-  mdx.d.ts              # MDX type declarations
+Browser
+  │
+  ├── /                     Static home (App Router, built at compile time)
+  │     Hero · Capabilities · Architecture · Decisions · Gallery
+  │     Projects · Writing · About · Contact
+  │     └── AIChatbot       lazy client component, behind a feature flag
+  │
+  ├── /blog/[slug]          MDX article, compiled on the server
+  ├── /feed.xml             RSS 2.0 route handler
+  ├── /sitemap.xml          generated from the post list
+  │
+  └── /api
+        ├── chat            Claude Messages API proxy (key stays on the server)
+        ├── og              Open Graph image, rendered with @vercel/og
+        ├── contact         Resend email + honeypot (not wired to the current page)
+        └── github-stack    repo language/framework radar, 1 h cache (not wired)
 ```
 
-### Tech Decisions
+**Content layer.** All copy lives in `lib/data/home.ts`. Portuguese is the source of truth and the English tree is typed against it, so a missing translation fails `tsc`. The language follows the browser on first visit and the toggle is saved in `localStorage` (`context/LangContext.tsx`).
 
-| Decision | Choice | Rationale |
-|----------|--------|-----------|
-| **Framework** | Next.js 16 + React 19 | App Router for file-based routing, React Server Components for static generation, streaming for API routes |
-| **Styling** | Tailwind CSS 4 + CSS custom properties | Utility-first with a full design token system (`globals.css` — 40+ CSS variables per theme) for runtime theme switching |
-| **Animations** | Framer Motion 12 | Declarative layout animations, `AnimatePresence` for page transitions, `whileInView` for scroll reveals, `prefers-reduced-motion` respected |
-| **i18n** | Client-side context (PT/EN) | No routing overhead — language toggle is instant; browser language auto-detected; 270+ translation keys; blog frontmatter supports bilingual titles/descriptions |
-| **Theme** | Automatic, follows the OS (`prefers-color-scheme`) | Dark premium by default, light tokens in a single media query; no toggle, no theme script, no FOUC, works without JavaScript |
-| **Blog/MDX** | `next-mdx-remote` + `rehype-pretty-code` + `remark-gfm` | Server-side MDX compilation; syntax highlighting; GitHub-flavored Markdown; reading time calculation |
-| **SEO** | JSON-LD + Open Graph + RSS + Sitemap | 4 schema types (Person, Website, BlogPosting, CreativeWork); dynamic OG images via Edge; RSS 2.0 with per-post tags; programmatic sitemap |
-| **Contact** | Resend API + honeypot | Server-side email delivery with graceful fallback when API key is absent; honeypot field for bot filtering |
-| **AI Chatbot** | Claude Sonnet API | Floating assistant with bilingual support, suggestion chips, typing indicator; API route with 10-message context window |
-| **GitHub Stack API** | Live repo analyzer | `/api/github-stack` fetches all public repos, reads `package.json` files, detects languages and frameworks, builds a categorized tech radar with skill scoring — cached for 1 hour |
-| **Fonts** | Geist (display/body) + Geist Mono + Instrument Serif italic accents | Same system as the Verdor site; `next/font` with `display: swap` and CSS variables |
-| **Analytics** | Vercel Analytics + Speed Insights | Zero-config, privacy-respecting, no cookie banners required |
-| **Images** | AVIF + WebP | `next.config.ts` configured with `formats: ['image/avif', 'image/webp']`; immutable cache headers for fonts; long-lived cache for images |
-| **Quality** | ESLint 9 + TypeScript strict + `pnpm check` | Combined quality gate: `typecheck && lint:strict && build` — must pass before deploy |
+**Theme.** Colors are CSS custom properties in `app/globals.css`. Dark is the default; light comes from one `prefers-color-scheme` media query. No toggle, no theme script, no flash of the wrong theme.
 
----
+**Motion.** One component (`components/layout/Motion.tsx`) with a single `IntersectionObserver` reveals `[data-r]` blocks and sets `html[data-scrolled]` only when a threshold is crossed. It animates only `transform` and `opacity` and does nothing under `prefers-reduced-motion`. Framer Motion is loaded only with the lazy chat widget.
 
-## Features
+## Technical decisions
 
-### Internationalization (PT/EN)
-Client-side language context with automatic browser detection. Toggle persisted to `localStorage`. Every UI string, navigation label, project description, and blog title is bilingual. The `<html lang>` attribute updates dynamically.
+| Decision | Choice | Why |
+|----------|--------|-----|
+| Page model | One static page plus MDX articles | A reviewer reads one page. Old `/projects` and `/blog` routes redirect to home anchors (`next.config.ts`), so shared links keep working. |
+| i18n | Client context, typed PT/EN trees | No locale routing for a single page; the compiler enforces parity between languages. |
+| Browser translation | `google: notranslate` meta | Auto-translation rewrote React text nodes and caused hydration errors (#418); the site ships its own toggle. |
+| AI chat | Server route calling the Claude API, last 10 messages, 300 max tokens | The API key never reaches the client; the context window and output size are capped; the system prompt limits answers to public professional facts. Off by default (`NEXT_PUBLIC_CHATBOT_ENABLED`). |
+| Theme | OS preference only | Removes a toggle, a script and a class of hydration bugs. |
+| Motion | Native `IntersectionObserver` | Smaller bundle than an animation library for scroll reveals. |
+| SEO | JSON-LD (Person, WebSite, BlogPosting, CreativeWork), OG images, RSS, sitemap | Structured data for search and link previews without a CMS. |
+| Deploy | Manual. Git auto-deploy is off in `vercel.json` | Nothing reaches production before `pnpm check` passes and the change is reviewed. |
 
-### Theme (automatic)
-The site follows the operating system: dark premium by default, light when the OS asks for it (`prefers-color-scheme`). All colors are CSS custom properties defined once in `app/globals.css`, with the light values in a single media query, so there is no toggle, no theme script and no flash of the wrong theme. The design system (tokens, Geist + Instrument Serif accents, Verdor gold used sparingly) is shared with the Verdor site.
+## Stack
 
-### AI Assistant
-Floating chatbot powered by Claude Sonnet, conditionally rendered via `NEXT_PUBLIC_CHATBOT_ENABLED`. Features bilingual conversation, pre-built suggestion chips, typing indicator with bouncing dots, and a 10-message sliding context window. Accessible with proper `aria-label` attributes.
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · `next-mdx-remote` with `remark-gfm` and `rehype-slug` · `@vercel/og` · Resend · Claude API · Vercel Analytics and Speed Insights · Geist, Geist Mono and Instrument Serif via `next/font`.
 
-### SEO Pipeline
-- **JSON-LD**: Person, Website, BlogPosting, and CreativeWork schemas injected in `<head>`
-- **Open Graph**: Dynamic edge-rendered images via `@vercel/og` with customizable title/subtitle
-- **Sitemap**: Programmatic generation covering homepage, projects, blog posts, and RSS feed
-- **Robots.txt**: Allows all crawlers, blocks `/api/` and `/_next/`
-- **RSS 2.0**: Auto-generated feed with per-post categories and proper `Cache-Control` headers
-- **Canonical URLs**: Configured with `alternates` for `pt-BR` and `en-US`
+## Run locally
 
-### Animations & UX
-- **Scroll reveal without a library**: `components/layout/Motion.tsx` uses one `IntersectionObserver` to reveal `[data-r]` blocks (with a stagger for `[data-r='s']`), animating only `transform` and `opacity`
-- **Header**: transparent at the top, solid after scrolling (`html[data-scrolled]`, toggled only when the threshold is crossed); no `backdrop-filter`
-- **Framer Motion**: only in the lazily loaded AI assistant
-- **Reduced motion**: Full `prefers-reduced-motion: reduce` support — all animations and transitions disabled
-
-### Accessibility
-- Skip-to-content link (bilingual)
-- `focus-visible` outlines on all interactive elements
-- ARIA roles and labels on navigation, progress bar, chatbot, and mobile menu
-- Keyboard navigation: Escape closes mobile menu and modals
-- Scroll locking when mobile menu is open
-- Semantic HTML with proper heading hierarchy
-
-### Performance
-- Dynamic imports (`next/dynamic`) for below-fold sections (Projects, Skills, Timeline, Contact, Chatbot)
-- `ssr: false` for client-only components (NoiseTexture, AIChatbot)
-- Font optimization with `display: swap` and CSS variables
-- Image optimization with AVIF/WebP formats
-- Immutable cache headers for fonts (`max-age=31536000`)
-- RSS and GitHub API responses with `Cache-Control` headers
-
-### Blog Engine
-MDX-based blog with `gray-matter` for frontmatter parsing, `next-mdx-remote` for server-side rendering, `rehype-pretty-code` for syntax highlighting, `rehype-slug` for heading anchors, `remark-gfm` for GitHub-flavored Markdown, and `reading-time` for per-post time estimates. Supports bilingual frontmatter (`title.pt`, `title.en`), draft filtering, and tag extraction.
-
-### Case Studies (6 Projects)
-Each project is a structured data object with localized fields: challenge, approach, architecture, results, highlights, tradeoffs, and technical decisions. Rendered on dedicated `/projects/[slug]` pages with CaseStudy JSON-LD and dynamic OG images.
-
----
-
-## Getting Started
+Requires Node 20+ and pnpm.
 
 ```bash
-# Clone
 git clone https://github.com/GregoryGSPinto/portfolio.git
 cd portfolio
-
-# Install dependencies
 pnpm install
+cp .env.example .env.local   # every variable is optional
+pnpm dev                     # http://localhost:3000
 
-# Development
-pnpm dev
-
-# Quality gate (typecheck + lint + build)
-pnpm check
-
-# Production build
-pnpm build
-pnpm start
+pnpm check                   # typecheck + lint (zero warnings) + build
 ```
 
-### Environment Variables
-
-| Variable | Purpose | Required |
+| Variable | Used by | Required |
 |----------|---------|----------|
-| `RESEND_API_KEY` | Email delivery for contact form | Optional (graceful fallback) |
-| `CONTACT_EMAIL` | Override recipient email | Optional |
-| `ANTHROPIC_API_KEY` | Claude API for AI chatbot | Optional |
-| `NEXT_PUBLIC_CHATBOT_ENABLED` | Enable floating AI assistant | Optional |
-| `GITHUB_TOKEN` | Higher rate limit for GitHub stack API | Optional |
+| `NEXT_PUBLIC_CHATBOT_ENABLED` | shows the chat widget | No (default off) |
+| `ANTHROPIC_API_KEY` | `/api/chat` | Only with the chat on |
+| `RESEND_API_KEY`, `CONTACT_EMAIL` | `/api/contact` | No |
+| `GITHUB_TOKEN` | `/api/github-stack` rate limit | No |
 
----
-
-## Project Structure
+## Project structure
 
 ```
-portfolio/
-├── app/                # Next.js App Router
-│   ├── api/            # 4 API routes (chat, contact, github-stack, og)
-│   ├── blog/           # Blog listing + [slug] detail pages
-│   ├── projects/       # Project listing + [slug] case study pages
-│   ├── feed.xml/       # RSS 2.0 route handler
-│   ├── sitemap.ts      # Dynamic sitemap
-│   ├── robots.ts       # Robots.txt
-│   ├── layout.tsx      # Root layout (fonts, providers, SEO, analytics)
-│   └── page.tsx        # Homepage (static generation)
-├── components/         # ~30 React components across 10 domains
-├── content/blog/       # MDX articles
-├── context/            # LangContext provider (PT/EN)
-├── hooks/              # Custom hooks (useTilt)
-├── lib/                # Data layer, blog engine, site config, design tokens
-├── public/             # Static assets
-└── types/              # TypeScript declarations
+app/              layout, home, blog/[slug], feed.xml, sitemap, robots, api/*
+components/home/  one component per home section
+components/layout Navbar, Footer, Motion, SkipLink
+components/seo/   JSON-LD generators
+context/          LangContext (PT/EN)
+lib/data/         typed content: home, products, experience, i18n
+content/blog/     MDX articles
 ```
 
----
+## Status
+
+Live and maintained. Open items: the decision records shown on the page are still drafts under review, and the contact and GitHub-stack routes are kept in the code but not used by the current page.
 
 ## Author
 
-**Gregory Guimaraes Pinto** — Senior AI Solution Architect | Founder @ Verdor
+**Gregory Guimarães** · Founder & Solution Architect @ Verdor
 
 [GitHub](https://github.com/GregoryGSPinto) · [LinkedIn](https://www.linkedin.com/in/mqt-gregory/) · [portfolio-gregory-tau.vercel.app](https://portfolio-gregory-tau.vercel.app)
