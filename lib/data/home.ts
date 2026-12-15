@@ -174,6 +174,17 @@ const pt = {
         'Agente pessoal controlado por voz, para prospecção e gestão de tarefas. Memória semântica com ciclo de vida completo (V7). Roadmap: app web com voz (v0.1), app mobile, servidor dedicado e ecossistema de hardware.',
       tags: ['Agentes', 'Memória semântica', 'Voz'],
     },
+    verdor: {
+      status: 'No ar',
+      description:
+        'A Verdor é a marca-mãe dos meus projetos. Cada frente atende um público, e o site reúne todas.',
+      frentes: [
+        { name: 'Verdor Local', path: '/local', v: 'Site vitrine, perfil do Google, atendimento com IA no WhatsApp e vídeo curto para negócios da cidade, com 10 modelos de site de exemplo.' },
+        { name: 'Verdor Labs', path: '/labs', v: 'Automação sob medida e software vertical: Blackbelts, PrimalWOD e Aura.' },
+        { name: 'Verdor Mídia', path: '/midia', v: 'Conteúdo curto e prático sobre dinheiro, negócios e IA.' },
+        { name: 'Vida no Azul', path: '/vida-no-azul', v: 'Kits com ebook e planilha para organizar o dinheiro da casa.' },
+      ],
+    },
   },
   writing: {
     title: 'Escrita',
@@ -377,6 +388,17 @@ const en: HomeCopy = {
       description:
         'A voice-controlled personal agent for prospecting and task management. Semantic memory with a full lifecycle (V7). Roadmap: web app with voice (v0.1), mobile app, dedicated server and a hardware ecosystem.',
       tags: ['Agents', 'Semantic memory', 'Voice'],
+    },
+    verdor: {
+      status: 'Live',
+      description:
+        'Verdor is the parent brand of my projects. Each front serves a different audience, and the site brings them together.',
+      frentes: [
+        { name: 'Verdor Local', path: '/local', v: 'Showcase websites, Google Business Profile, AI WhatsApp support and short videos for local businesses, with 10 sample website templates.' },
+        { name: 'Verdor Labs', path: '/labs', v: 'Custom automation and vertical software: Blackbelts, PrimalWOD and Aura.' },
+        { name: 'Verdor Mídia', path: '/midia', v: 'Short, practical content about money, business and AI.' },
+        { name: 'Vida no Azul', path: '/vida-no-azul', v: 'Kits with an ebook and a spreadsheet to organize household money.' },
+      ],
     },
   },
   writing: {

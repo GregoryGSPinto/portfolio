@@ -2,6 +2,7 @@
 
 import Headline from '@/components/ui/Headline';
 import { ArrowUpRight } from '@/components/ui/Icons';
+import { siteConfig } from '@/lib/site';
 import { useHome } from './useHome';
 
 const LINKS = {
@@ -83,6 +84,24 @@ export default function Projects() {
             <Visit href={LINKS.aura} label={p.visit} name="Aura" />
           </article>
         </div>
+
+        <article className="pf-card pf-pj pf-pj-feat" data-r="" style={{ marginTop: 'clamp(14px, 1.6vw, 20px)' }}>
+          <div className="pf-pj-l">
+            <Top name="Verdor" status={p.verdor.status} live />
+            <p className="pf-pj-d">{p.verdor.description}</p>
+            <Visit href={siteConfig.links.verdor} label={p.visit} name="Verdor" />
+          </div>
+          <div className="pf-pj-r">
+            {p.verdor.frentes.map((f) => (
+              <div className="pf-kv" key={f.name}>
+                <a className="pf-label" href={`${siteConfig.links.verdor}${f.path}`} target="_blank" rel="noopener noreferrer">
+                  {f.name}
+                </a>
+                <span className="pf-v">{f.v}</span>
+              </div>
+            ))}
+          </div>
+        </article>
       </div>
     </section>
   );
